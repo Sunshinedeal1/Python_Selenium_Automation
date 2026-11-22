@@ -40,8 +40,6 @@ def compare(expected,actual,key):
     for k in exp:
         if k in act:
             for field in exp[k]:
-                print(k)
-                print("k:",exp[k][field])
                 if clean(exp[k][field]) != clean(act[k][field]):
                     mismatch.append([k,field,exp[k][field],act[k][field]])
                     
