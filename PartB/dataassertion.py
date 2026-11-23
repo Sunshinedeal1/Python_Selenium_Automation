@@ -1,61 +1,59 @@
-import csv,os
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+import csv
 
-def filereader(fileNmae):
-    with open(os.path.join(BASE_DIR, fileNmae)) as file:
-        return list(csv.DictReader(file))
-    
-def clean(value):
-    value = value.strip()
-    try:
-        return float(value)
-    except ValueError:
-        return value.lower()
+def read_csv(filename):
+    with open(filename, "r") as file:
+        data = csv.DictReader(file)
+        return list(data)
 
-def dictdata(rows,key):
-    data={}
-    for row in rows:
-        k=row[key].strip()
-        if k in data:
-            raise ValueError("duplicate key",k)
-        data[k]=row
-    # print(data)    
-    return data
+Actual = read_csv(r"D:\Dwij_Automation_Assignment\PartB\actual.csv")
+Expected = read_csv(r"D:\Dwij_Automation_Assignment\PartB\expected.csv")
 
+Mismatch = []
+Unexpected = []
+Missing = []
 
-def compare(expected,actual,key):
-    exp=dictdata(expected,key)
-    act=dictdata(actual,key)
-    missing=[]
-    for k in exp:
-        if k not in act:
-            missing.append(k)
+for a in Actual:
+    count = 0
+    print("a", a["policy_id"])
 
-    unexpected=[]
-    for k in act:
-        if k not in exp:
-          unexpected.append(k)  
+    for e in Expected:
+        print("e", e["policy_id"])
 
-    mismatch=[]
-    for k in exp:
-        if k in act:
-            for field in exp[k]:
-                if clean(exp[k][field]) != clean(act[k][field]):
-                    mismatch.append([k,field,exp[k][field],act[k][field]])
-                    
-    return missing,unexpected,mismatch
+        if a["policy_id"] == e["policy_id"]:
+            count = count + 1
 
-expected=filereader("expected.csv")
-actual=filereader("actual.csv")
-missing,unexpected,mismatch=compare(expected,actual,"policy_id") 
-print("missing_value:",missing) 
-print("unexpected:",unexpected)
-print("mismatch:",mismatch)           
-            
+            for key in a:
 
-    
+                if key == "premium":
+                    if round(float(a[key]), 2) != round(float(e[key]), 2):
 
-        
-        
+                        Mismatch.append({
+                            key: {
+                                "Actual": a[key],
+                                "Expected": e[key]
+                            }
+                        })
 
+                else:
+                    if a[key].lower() != e[key].lower():
 
+                        Mismatch.append({
+                            key: {
+                                "Actual": a[key],
+                                "Expected": e[key]
+                            }
+                        })
+
+    if count == 0:
+        Unexpected.append(a)
+for e in Expected:
+    count = 0
+    for a in Actual:
+        if e["policy_id"] == a["policy_id"]:
+            count = count + 1
+    if count == 0:
+        Missing.append(e)
+
+print("Mismatch:", Mismatch)
+print("Unexpected:", Unexpected)
+print("Missing:", Missing)
