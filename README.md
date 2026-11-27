@@ -1,4 +1,4 @@
-# Dwij Automation Assignment
+# Python Selenium Automation
 
 This project covers Python-based UI automation using Selenium and CSV data comparison.
 
