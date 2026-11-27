@@ -6,7 +6,7 @@ This project covers Python-based UI automation using Selenium and CSV data compa
 
 
 
-Dwij_Automation_Assignment/
+Python_Selenium_Automation/
 │
 ├── PartA/
 │   ├── main.py
